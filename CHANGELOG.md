@@ -1,3 +1,9 @@
+## 1.1.0
+
+- `CmarkNode.tableCellMarkdown`: the Markdown source of a table cell, with
+  the backslash put back before each `|`. Use it to copy a table as
+  Markdown with its links and formatting.
+
 ## 1.0.1
 
 - `CmarkParserOptions.keepUndefinedFootnoteReferences`: keep `[^label]` as a

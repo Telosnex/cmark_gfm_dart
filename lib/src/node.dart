@@ -445,6 +445,26 @@ class CmarkNode {
   /// Initialize table cell data when converting or creating cell.
   void initializeTableCellData() => tableCellData;
 
+  /// The Markdown source of this table cell, written to go between the pipes
+  /// of a GFM table row.
+  ///
+  /// The parser keeps each cell's source text after it parses the cell's
+  /// inlines, so links, emphasis, code spans and backslash escapes are as
+  /// written. When it splits a row into cells, it removes the backslash from
+  /// each `\|`, as cmark-gfm does. This getter puts those backslashes back,
+  /// so the text parses to the same cell.
+  ///
+  /// A reference link keeps its label: the source has `[text][ref]`, not
+  /// the URL from the `[ref]: url` definition.
+  ///
+  /// Throws a [StateError] if this node is not a table cell.
+  String get tableCellMarkdown {
+    if (type != CmarkNodeType.tableCell) {
+      throw StateError('tableCellMarkdown on a ${type.name} node');
+    }
+    return contentString.replaceAll('|', r'\|');
+  }
+
   // ---- Tree operations ----
 
   /// Returns true if this node can contain [childType]. The rules mirror
