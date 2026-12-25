@@ -1,3 +1,10 @@
+## 1.1.1
+
+- Footnotes next to each other, such as `[^1][^2]`, keep their own labels.
+  Each one took the label of the footnote after it.
+- A footnote reference at the start of a paragraph, heading, or table cell
+  is no longer dropped.
+
 ## 1.1.0
 
 - `CmarkNode.tableCellMarkdown`: the Markdown source of a table cell, with

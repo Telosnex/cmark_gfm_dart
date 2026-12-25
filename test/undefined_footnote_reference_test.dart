@@ -62,8 +62,13 @@ void main() {
         parser.feed(text.substring(fed, end));
         fed = end;
         final refs = _references(parser.finishClone());
-        expect(refs, hasLength(1), reason: text.substring(0, end));
-        expect(refs.single.footnoteDefLabel, '1');
+        // Until its ':' arrives, the definition's own label is a reference.
+        final isLabelOnly = text.substring(0, end).endsWith('\n[^1]');
+        expect(
+          refs.map((r) => r.footnoteDefLabel),
+          isLabelOnly ? ['1', '1'] : ['1'],
+          reason: text.substring(0, end),
+        );
       }
       expect(_references(parser.finish()).single.footnoteReferenceIndex, 1);
     });

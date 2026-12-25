@@ -1049,16 +1049,28 @@ class InlineParser {
         final fnref = CmarkNode(CmarkNodeType.footnoteReference);
         final fnrefEndColumn = subj.pos + subj.columnOffset + subj.blockOffset;
         final fnrefStartColumn = opener.inlText.startColumn;
-        if (refLabel.length > 1) {
-          fnref.content.write(refLabel.substring(1));
+        // Not refLabel: for `[^1][^2]` that is the label after this one.
+        final label = utf8
+            .decode(
+                Uint8List.sublistView(
+                    subj.input, opener.position, initialPos - 1),
+                allowMalformed: true)
+            .trim();
+        if (label.length > 1) {
+          fnref.content.write(label.substring(1));
         } else if (literal.length > 1) {
           fnref.content.write(literal.substring(1));
         }
         fnref.startLine = fnref.endLine = subj.line;
         fnref.startColumn = fnrefStartColumn;
         fnref.endColumn = fnrefEndColumn;
-        opener.inlText.parent
-            ?.insertAfter(opener.inlText.previous ?? opener.inlText, fnref);
+        // Everything after the opener is deleted below, so this goes before it.
+        final before = opener.inlText.previous;
+        if (before != null) {
+          opener.inlText.parent?.insertAfter(before, fnref);
+        } else {
+          opener.inlText.parent?.prependChild(fnref);
+        }
         _processEmphasis(subj, opener.position);
         CmarkNode? current = opener.inlText.next;
         while (current != null) {
